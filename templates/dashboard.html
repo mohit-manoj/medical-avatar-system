@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Medical Avatar System{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-dashboard"></i> Medical Avatar Dashboard</h1>
+        <p>Manage patients and their AI avatars</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ patients|length }}</h3>
+                <p>Total Patients</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Active</h3>
+                <p>System Status</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-pills"></i>
+            </div>
+            <div class="stat-info">
+                <h3>150+</h3>
+                <p>Medicines Available</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="patients-section">
+        <div class="section-header">
+            <h2><i class="fas fa-users"></i> Patients</h2>
+            <button class="btn btn-primary" onclick="showAddPatientModal()">
+                <i class="fas fa-plus"></i> Add Patient
+            </button>
+        </div>
+
+        <div class="patients-grid">
+            {% for patient in patients %}
+            <div class="patient-card" onclick="viewPatient({{ patient.id }})">
+                <div class="patient-avatar-mini">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="patient-info">
+                    <h3>{{ patient.name }}</h3>
+                    <p><i class="fas fa-id-card"></i> {{ patient.patient_id }}</p>
+                    <p><i class="fas fa-birthday-cake"></i> {{ patient.age }} years old</p>
+                    <p><i class="fas fa-venus-mars"></i> {{ patient.gender }}</p>
+                </div>
+                <div class="patient-actions">
+                    <button class="btn btn-primary btn-sm">
+                        <i class="fas fa-eye"></i> View Avatar
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Add Patient Modal -->
+<div id="addPatientModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-plus"></i> Add New Patient</h3>
+            <span class="close" onclick="hideAddPatientModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="addPatientForm">
+                <div class="form-group">
+                    <label for="patientName">Full Name</label>
+                    <input type="text" id="patientName" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="patientId">Patient ID</label>
+                    <input type="text" id="patientId" name="patient_id" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patientAge">Age</label>
+                        <input type="number" id="patientAge" name="age" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientGender">Gender</label>
+                        <select id="patientGender" name="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="hideAddPatientModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function viewPatient(patientId) {
+    window.location.href = `/patient/${patientId}`;
+}
+
+function showAddPatientModal() {
+    document.getElementById('addPatientModal').style.display = 'block';
+}
+
+function hideAddPatientModal() {
+    document.getElementById('addPatientModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('addPatientModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+
+// Handle form submission
+document.getElementById('addPatientForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const patientData = {
+        name: formData.get('name'),
+        patient_id: formData.get('patient_id'),
+        age: parseInt(formData.get('age')),
+        gender: formData.get('gender')
+    };
+    
+    // Call API to add patient
+    fetch('/api/add_patient', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(patientData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            hideAddPatientModal();
+            alert('Patient added successfully!');
+            // Refresh page to show new patient
+            location.reload();
+        } else {
+            alert('Error adding patient: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding patient');
+    });
+});
+</script>
+{% endblock %}

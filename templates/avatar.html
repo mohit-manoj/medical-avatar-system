@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block title %}{{ patient.name }} - Avatar Viewer{% endblock %}
+
+{% block content %}
+<div class="avatar-container">
+    <div class="avatar-header">
+        <div class="patient-info-header">
+            <h1><i class="fas fa-user-circle"></i> {{ patient.name }}</h1>
+            <div class="patient-details">
+                <span><i class="fas fa-id-card"></i> {{ patient.patient_id }}</span>
+                <span><i class="fas fa-birthday-cake"></i> {{ patient.age }} years</span>
+                <span><i class="fas fa-venus-mars"></i> {{ patient.gender }}</span>
+            </div>
+        </div>
+        <div class="health-score">
+            <div class="health-circle" data-score="{{ avatar_state.overall_health }}">
+                <span class="health-value">{{ "%.0f" | format(avatar_state.overall_health) }}%</span>
+                <span class="health-label">Health Score</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="avatar-main">
+        <div class="avatar-viewer">
+            <div class="avatar-3d" id="avatar3d">
+                <!-- 3D Avatar will be rendered here -->
+                <div class="avatar-placeholder">
+                    <i class="fas fa-user"></i>
+                    <p>3D Avatar Rendering</p>
+                </div>
+            </div>
+            
+            <div class="avatar-controls">
+                <button class="control-btn" onclick="rotateAvatar('left')">
+                    <i class="fas fa-undo"></i>
+                </button>
+                <button class="control-btn" onclick="resetAvatarView()">
+                    <i class="fas fa-home"></i>
+                </button>
+                <button class="control-btn" onclick="rotateAvatar('right')">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="avatar-sidebar">
+            <div class="sidebar-section">
+                <h3><i class="fas fa-pills"></i> Medicine Search</h3>
+                <div class="medicine-search">
+                    <input type="text" id="medicineSearch" placeholder="Search medicines..." onkeyup="searchMedicines()">
+                    <div id="medicineResults" class="search-results"></div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fas fa-file-medical"></i> Medical Conditions</h3>
+                <div class="conditions-list">
+                    {% for condition in avatar_state.conditions %}
+                    <div class="condition-item" style="border-left-color: {{ condition.color }}">
+                        <div class="condition-header">
+                            <span class="condition-name">{{ condition.name.title() }}</span>
+                            <span class="condition-severity severity-{{ condition.severity }}">{{ condition.severity.title() }}</span>
+                        </div>
+                        <div class="condition-symptoms">
+                            {% for symptom in condition.symptoms %}
+                                <span class="symptom-tag">{{ symptom }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fas fa-plus-circle"></i> Add Medical Report</h3>
+                <button class="btn btn-primary btn-block" onclick="showAddReportModal()">
+                    <i class="fas fa-plus"></i> Add New Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="effects-timeline" id="effectsTimeline">
+        <h3><i class="fas fa-clock"></i> Medicine Effects Timeline</h3>
+        <div class="timeline-container">
+            <!-- Timeline will be populated by JavaScript -->
+        </div>
+    </div>
+</div>
+
+<!-- Medicine Details Modal -->
+<div id="medicineModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="medicineModalTitle"><i class="fas fa-pills"></i> Medicine Details</h3>
+            <span class="close" onclick="hideMedicineModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div id="medicineModalContent">
+                <!-- Medicine details will be populated here -->
+            </div>
+            <div class="modal-actions">
+                <div class="dosage-input">
+                    <label for="dosage">Dosage:</label>
+                    <input type="text" id="dosage" value="1 tablet" placeholder="Enter dosage">
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="hideMedicineModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="simulateMedicine()">
+                    <i class="fas fa-flask"></i> Simulate Medicine
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Report Modal -->
+<div id="addReportModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-file-medical-alt"></i> Add Medical Report</h3>
+            <span class="close" onclick="hideAddReportModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="addReportForm">
+                <div class="form-group">
+                    <label for="reportType">Report Type</label>
+                    <select id="reportType" name="report_type" required>
+                        <option value="">Select Report Type</option>
+                        <option value="blood_test">Blood Test</option>
+                        <option value="x_ray">X-Ray</option>
+                        <option value="diagnosis">Diagnosis</option>
+                        <option value="checkup">Regular Checkup</option>
+                        <option value="specialist">Specialist Consultation</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="diagnosis">Diagnosis</label>
+                    <textarea id="diagnosis" name="diagnosis" rows="3" required placeholder="Enter diagnosis details..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="symptoms">Symptoms (comma separated)</label>
+                    <input type="text" id="symptoms" name="symptoms" placeholder="fever, headache, fatigue">
+                </div>
+                <div class="form-group">
+                    <label for="severity">Severity</label>
+                    <select id="severity" name="severity" required>
+                        <option value="">Select Severity</option>
+                        <option value="mild">Mild</option>
+                        <option value="moderate">Moderate</option>
+                        <option value="severe">Severe</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="hideAddReportModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/avatar.js') }}"></script>
+<script>
+// Initialize avatar with current state
+const avatarState = {{ avatar_state | tojson }};
+const patientId = {{ patient.id }};
+
+let selectedMedicine = null;
+
+// Initialize 3D avatar
+document.addEventListener('DOMContentLoaded', function() {
+    initializeAvatar(avatarState);
+    updateHealthScore(avatarState.overall_health);
+});
+
+// Medicine search functionality
+let searchTimeout;
+function searchMedicines() {
+    clearTimeout(searchTimeout);
+    const query = document.getElementById('medicineSearch').value;
+    
+    if (query.length < 2) {
+        document.getElementById('medicineResults').innerHTML = '';
+        return;
+    }
+    
+    searchTimeout = setTimeout(() => {
+        fetch(`/api/search_medicines?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(medicines => displayMedicineResults(medicines))
+            .catch(error => console.error('Error searching medicines:', error));
+    }, 300);
+}
+
+function displayMedicineResults(medicines) {
+    const resultsContainer = document.getElementById('medicineResults');
+    
+    if (medicines.length === 0) {
+        resultsContainer.innerHTML = '<div class="no-results">No medicines found</div>';
+        return;
+    }
+    
+    resultsContainer.innerHTML = medicines.map(medicine => `
+        <div class="medicine-result" onclick="showMedicineDetails(${JSON.stringify(medicine).replace(/"/g, '&quot;')})">
+            <div class="medicine-name">${medicine.name}</div>
+            <div class="medicine-ingredient">${medicine.active_ingredient}</div>
+        </div>
+    `).join('');
+}
+
+function showMedicineDetails(medicine) {
+    selectedMedicine = medicine;
+    document.getElementById('medicineModalTitle').innerHTML = `<i class="fas fa-pills"></i> ${medicine.name}`;
+    
+    const content = `
+        <div class="medicine-details">
+            <div class="detail-item">
+                <strong>Active Ingredient:</strong> ${medicine.active_ingredient}
+            </div>
+            <div class="detail-item">
+                <strong>Description:</strong> ${medicine.description || 'No description available'}
+            </div>
+            <div class="detail-item">
+                <strong>Known Side Effects:</strong>
+                <div class="side-effects-list">
+                    ${medicine.side_effects.map(effect => `<span class="side-effect-tag">${effect}</span>`).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('medicineModalContent').innerHTML = content;
+    document.getElementById('medicineModal').style.display = 'block';
+}
+
+function hideMedicineModal() {
+    document.getElementById('medicineModal').style.display = 'none';
+    selectedMedicine = null;
+}
+
+function simulateMedicine() {
+    if (!selectedMedicine) return;
+    
+    const dosage = document.getElementById('dosage').value;
+    const loadingIndicator = showLoadingIndicator('Simulating medicine effects...');
+    
+    fetch('/api/simulate_medicine', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            patient_id: patientId,
+            medicine_id: selectedMedicine.id,
+            dosage: dosage
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoadingIndicator(loadingIndicator);
+        if (data.success) {
+            showNotification('Medicine effects simulated successfully!', 'success');
+            updateAvatarWithEffects(data.effects);
+            displayEffectsTimeline(data.effects.timeline);
+            hideMedicineModal();
+        } else {
+            showNotification('Error simulating medicine effects', 'error');
+        }
+    })
+    .catch(error => {
+        hideLoadingIndicator(loadingIndicator);
+        console.error('Error:', error);
+        showNotification('Error simulating medicine effects', 'error');
+    });
+}
+
+// Add Report functionality
+function showAddReportModal() {
+    document.getElementById('addReportModal').style.display = 'block';
+}
+
+function hideAddReportModal() {
+    document.getElementById('addReportModal').style.display = 'none';
+}
+
+document.getElementById('addReportForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const symptoms = formData.get('symptoms').split(',').map(s => s.trim()).filter(s => s);
+    
+    const reportData = {
+        patient_id: patientId,
+        report_type: formData.get('report_type'),
+        diagnosis: formData.get('diagnosis'),
+        symptoms: symptoms,
+        severity: formData.get('severity')
+    };
+    
+    const loadingIndicator = showLoadingIndicator('Adding medical report...');
+    
+    fetch('/api/add_medical_report', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(reportData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoadingIndicator(loadingIndicator);
+        if (data.success) {
+            showNotification('Medical report added successfully!', 'success');
+            updateAvatarState(data.avatar_state);
+            hideAddReportModal();
+            // Refresh page to show new data
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showNotification('Error adding medical report', 'error');
+        }
+    })
+    .catch(error => {
+        hideLoadingIndicator(loadingIndicator);
+        console.error('Error:', error);
+        showNotification('Error adding medical report', 'error');
+    });
+});
+
+// Utility functions
+function showLoadingIndicator(message) {
+    const indicator = document.createElement('div');
+    indicator.className = 'loading-indicator';
+    indicator.innerHTML = `
+        <div class="loading-spinner"></div>
+        <div class="loading-message">${message}</div>
+    `;
+    document.body.appendChild(indicator);
+    return indicator;
+}
+
+function hideLoadingIndicator(indicator) {
+    if (indicator && indicator.parentNode) {
+        indicator.parentNode.removeChild(indicator);
+    }
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation-triangle' : 'info'}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.classList.add('show');
+    }, 100);
+    
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 300);
+    }, 3000);
+}
+
+function updateHealthScore(score) {
+    const healthCircle = document.querySelector('.health-circle');
+    const healthValue = document.querySelector('.health-value');
+    
+    healthValue.textContent = Math.round(score) + '%';
+    
+    // Update circle color based on health score
+    let color;
+    if (score >= 80) color = '#4CAF50';  // Green
+    else if (score >= 60) color = '#FF9800';  // Orange
+    else color = '#F44336';  // Red
+    
+    healthCircle.style.background = `conic-gradient(${color} ${score * 3.6}deg, #e0e0e0 0deg)`;
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    const medicineModal = document.getElementById('medicineModal');
+    const reportModal = document.getElementById('addReportModal');
+    
+    if (event.target == medicineModal) {
+        medicineModal.style.display = 'none';
+    }
+    if (event.target == reportModal) {
+        reportModal.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

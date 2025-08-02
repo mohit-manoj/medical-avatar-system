@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Aspirin",
+    "active_ingredient": "Acetylsalicylic acid",
+    "description": "Common pain reliever and anti-inflammatory medication",
+    "side_effects": ["stomach upset", "bleeding risk", "allergic reactions", "tinnitus"],
+    "effectiveness": {
+      "pain_relief": 0.85,
+      "fever_reduction": 0.90,
+      "anti_inflammatory": 0.80
+    },
+    "dosage_info": "325-650mg every 4-6 hours as needed"
+  },
+  {
+    "name": "Ibuprofen",
+    "active_ingredient": "Ibuprofen",
+    "description": "Non-steroidal anti-inflammatory drug for pain and inflammation",
+    "side_effects": ["stomach irritation", "kidney problems", "high blood pressure", "dizziness"],
+    "effectiveness": {
+      "pain_relief": 0.88,
+      "fever_reduction": 0.85,
+      "anti_inflammatory": 0.85
+    },
+    "dosage_info": "200-400mg every 4-6 hours"
+  },
+  {
+    "name": "Acetaminophen",
+    "active_ingredient": "Paracetamol",
+    "description": "Pain reliever and fever reducer",
+    "side_effects": ["liver damage", "allergic reactions", "nausea", "rash"],
+    "effectiveness": {
+      "pain_relief": 0.82,
+      "fever_reduction": 0.88,
+      "anti_inflammatory": 0.10
+    },
+    "dosage_info": "500-1000mg every 4-6 hours"
+  },
+  {
+    "name": "Lisinopril",
+    "active_ingredient": "Lisinopril",
+    "description": "ACE inhibitor for high blood pressure and heart failure",
+    "side_effects": ["dry cough", "dizziness", "fatigue", "low blood pressure"],
+    "effectiveness": {
+      "blood_pressure_control": 0.90,
+      "heart_protection": 0.85,
+      "kidney_protection": 0.80
+    },
+    "dosage_info": "5-40mg once daily"
+  },
+  {
+    "name": "Metformin",
+    "active_ingredient": "Metformin hydrochloride",
+    "description": "Oral diabetes medication that helps control blood sugar",
+    "side_effects": ["nausea", "diarrhea", "stomach upset", "metallic taste"],
+    "effectiveness": {
+      "blood_sugar_control": 0.85,
+      "weight_management": 0.70,
+      "cardiovascular_protection": 0.75
+    },
+    "dosage_info": "500-2550mg daily in divided doses"
+  },
+  {
+    "name": "Atorvastatin",
+    "active_ingredient": "Atorvastatin calcium",
+    "description": "Statin medication to lower cholesterol and reduce heart disease risk",
+    "side_effects": ["muscle pain", "liver problems", "digestive issues", "headache"],
+    "effectiveness": {
+      "cholesterol_reduction": 0.90,
+      "heart_disease_prevention": 0.85,
+      "stroke_prevention": 0.80
+    },
+    "dosage_info": "10-80mg once daily"
+  },
+  {
+    "name": "Omeprazole",
+    "active_ingredient": "Omeprazole",
+    "description": "Proton pump inhibitor for acid reflux and stomach ulcers",
+    "side_effects": ["headache", "diarrhea", "nausea", "vitamin_b12_deficiency"],
+    "effectiveness": {
+      "acid_reduction": 0.95,
+      "ulcer_healing": 0.90,
+      "reflux_symptom_relief": 0.88
+    },
+    "dosage_info": "20-40mg once daily"
+  },
+  {
+    "name": "Amlodipine",
+    "active_ingredient": "Amlodipine besylate",
+    "description": "Calcium channel blocker for high blood pressure and chest pain",
+    "side_effects": ["ankle_swelling", "dizziness", "headache", "fatigue"],
+    "effectiveness": {
+      "blood_pressure_control": 0.88,
+      "chest_pain_relief": 0.85,
+      "heart_protection": 0.80
+    },
+    "dosage_info": "2.5-10mg once daily"
+  },
+  {
+    "name": "Sertraline",
+    "active_ingredient": "Sertraline hydrochloride",
+    "description": "Selective serotonin reuptake inhibitor for depression and anxiety",
+    "side_effects": ["nausea", "insomnia", "sexual_dysfunction", "weight_changes"],
+    "effectiveness": {
+      "depression_treatment": 0.75,
+      "anxiety_relief": 0.80,
+      "mood_stabilization": 0.85
+    },
+    "dosage_info": "25-200mg once daily"
+  },
+  {
+    "name": "Albuterol",
+    "active_ingredient": "Albuterol sulfate",
+    "description": "Bronchodilator for asthma and breathing problems",
+    "side_effects": ["tremors", "nervousness", "rapid_heartbeat", "headache"],
+    "effectiveness": {
+      "bronchodilation": 0.90,
+      "asthma_symptom_relief": 0.85,
+      "breathing_improvement": 0.88
+    },
+    "dosage_info": "2 puffs every 4-6 hours as needed"
+  }
+]

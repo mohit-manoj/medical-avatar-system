@@ -1,0 +1,72 @@
+[
+  {
+    "patient_id": "P001",
+    "patient_name": "John Doe",
+    "patient_age": 35,
+    "patient_gender": "Male",
+    "report_type": "blood_test",
+    "diagnosis": "hypertension",
+    "symptoms": ["high blood pressure", "headache", "dizziness"],
+    "severity": "moderate"
+  },
+  {
+    "patient_id": "P001",
+    "patient_name": "John Doe",
+    "patient_age": 35,
+    "patient_gender": "Male",
+    "report_type": "diagnosis",
+    "diagnosis": "diabetes type 2",
+    "symptoms": ["fatigue", "excessive thirst", "frequent urination"],
+    "severity": "mild"
+  },
+  {
+    "patient_id": "P001",
+    "patient_name": "John Doe",
+    "patient_age": 35,
+    "patient_gender": "Male",
+    "report_type": "x_ray",
+    "diagnosis": "mild arthritis in knee joints",
+    "symptoms": ["joint pain", "stiffness", "reduced mobility"],
+    "severity": "mild"
+  },
+  {
+    "patient_id": "P002",
+    "patient_name": "Jane Smith",
+    "patient_age": 28,
+    "patient_gender": "Female",
+    "report_type": "blood_test",
+    "diagnosis": "mild anemia",
+    "symptoms": ["fatigue", "weakness", "pale skin"],
+    "severity": "mild"
+  },
+  {
+    "patient_id": "P002",
+    "patient_name": "Jane Smith",
+    "patient_age": 28,
+    "patient_gender": "Female",
+    "report_type": "diagnosis",
+    "diagnosis": "seasonal allergies",
+    "symptoms": ["sneezing", "runny nose", "itchy eyes"],
+    "severity": "mild"
+  },
+  {
+    "patient_id": "P003",
+    "patient_name": "Mike Johnson",
+    "patient_age": 45,
+    "patient_gender": "Male",
+    "report_type": "blood_test",
+    "diagnosis": "high cholesterol",
+    "symptoms": ["chest pain", "shortness of breath", "fatigue"],
+    "severity": "moderate"
+  },
+  {
+    "patient_id": "P003",
+    "patient_name": "Mike Johnson",
+    "patient_age": 45,
+    "patient_gender": "Male",
+    "report_type": "diagnosis",
+    "diagnosis": "migraine",
+    "symptoms": ["severe headache", "nausea", "light sensitivity"],
+    "severity": "severe"
+  }
+] 
